@@ -1,0 +1,1252 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Soal Ujian</title>
+
+<style>
+:root {
+  --primary: #174a78;
+  --primary2: #246b9e;
+  --bg: #f3f6fa;
+  --border: #dce3ec;
+  --text: #253247;
+  --muted: #64748b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.55;
+}
+
+header {
+  background: linear-gradient(120deg, #12395e, #246b9e);
+  color: white;
+  padding: 25px 20px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+header p {
+  margin: 6px 0 0;
+  color: #dceafa;
+}
+
+.container {
+  max-width: 1150px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.tab {
+  border: 1px solid var(--border);
+  background: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.panel h2 {
+  font-size: 19px;
+  margin: 0 0 16px;
+  color: var(--primary);
+}
+
+.panel h3 {
+  font-size: 16px;
+  margin: 18px 0 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #42536a;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+  color: var(--text);
+  background: white;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+textarea.code {
+  font-family: Consolas, monospace;
+  min-height: 100px;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid #b9d9f2;
+  border-color: var(--primary2);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.check input {
+  width: auto;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 16px;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.12);
+}
+
+button.secondary {
+  background: #e8eef5;
+  color: #29445e;
+}
+
+button.danger {
+  background: #a83434;
+}
+
+button.small {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.question {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 16px;
+  margin: 12px 0;
+  background: #fbfdff;
+}
+
+.question-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.question-head strong {
+  color: var(--primary);
+}
+
+.help {
+  background: #eff6fc;
+  border-left: 4px solid var(--primary2);
+  padding: 12px 15px;
+  border-radius: 5px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.preview {
+  background: #172334;
+  color: #e3edf7;
+  border-radius: 8px;
+  padding: 15px;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 550px;
+  font: 12px/1.55 Consolas, monospace;
+}
+
+.status {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media(max-width:700px) {
+  .grid { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Generator Soal Ujian</h1>
+  <p>Generator paket soal berbasis R Markdown dan LaTeX</p>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" data-tab="identitas">
+      1. Identitas Ujian
+    </button>
+
+    <button class="tab" data-tab="pengaturan">
+      2. Pengaturan Paket
+    </button>
+
+    <button class="tab" data-tab="soal">
+      3. Bank Soal
+    </button>
+
+    <button class="tab" data-tab="hasil">
+      4. Hasil R Markdown
+    </button>
+  </div>
+
+  <!-- IDENTITAS -->
+  <section class="panel tab-content" id="identitas">
+
+    <h2>Identitas Ujian</h2>
+
+    <div class="grid">
+
+      <div class="field">
+        <label>Fakultas</label>
+        <input id="faculty" value="FAKULTAS TEKNIK">
+      </div>
+
+      <div class="field">
+        <label>Program Studi</label>
+        <input id="program" value="PROGRAM STUDI TEKNIK GEOLOGI">
+      </div>
+
+      <div class="field">
+        <label>Nama Ujian</label>
+        <input id="exam" value="UJIAN TENGAH SEMESTER">
+      </div>
+
+      <div class="field">
+        <label>Mata Kuliah</label>
+        <input id="course" value="MATEMATIKA I">
+      </div>
+
+      <div class="field">
+        <label>Hari dan Tanggal</label>
+        <input id="examDate" value="Rabu, 28 Oktober 2026">
+      </div>
+
+      <div class="field">
+        <label>Waktu Ujian</label>
+        <input id="examTime" value="13.20-15.00">
+      </div>
+
+      <div class="field full">
+        <label>Petunjuk Ujian (satu petunjuk per baris)</label>
+        <textarea id="instructions">Tuliskan identitas lengkap pada lembar jawaban.
+Ujian bersifat tutup buku.
+Skor maksimal masing-masing soal adalah 10.
+Dilarang menggunakan alat hitung atau HP.</textarea>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PENGATURAN -->
+  <section class="panel tab-content" id="pengaturan" hidden>
+
+    <h2>Pengaturan Paket Soal</h2>
+
+    <div class="grid">
+
+      <div class="field">
+        <label>Jumlah Paket</label>
+        <input type="number" id="nPackages" value="37" min="1" max="500">
+      </div>
+
+      <div class="field">
+        <label>Seed Pengacakan</label>
+        <input type="number" id="seed" value="123">
+      </div>
+
+    </div>
+
+    <div class="check">
+      <input type="checkbox" id="shuffle" checked>
+      <label for="shuffle">Acak urutan soal pada setiap paket</label>
+    </div>
+
+    <div class="check">
+      <input type="checkbox" id="solutions">
+      <label for="solutions">Sertakan solusi setelah setiap paket soal</label>
+    </div>
+
+    <div class="help">
+      Seed yang sama akan menghasilkan pengacakan yang sama ketika dokumen
+      dijalankan kembali. Setiap paket memperoleh pengambilan parameter baru.
+    </div>
+
+  </section>
+
+  <!-- BANK SOAL -->
+  <section class="panel tab-content" id="soal" hidden>
+
+    <h2>Bank Soal</h2>
+
+    <div class="help">
+      Gunakan tanda kurung kurawal untuk memasukkan parameter, misalnya
+      <b>{a1}</b>, <b>{b1}</b>, dan <b>{c1}</b>.
+
+      <br><br>
+
+      Format parameter:
+
+      <br>
+      <code>a1 ~ 5:9</code> = bilangan acak dari 5 sampai 9.
+
+      <br>
+      <code>c1 = a1+b1</code> = parameter turunan.
+
+      <br><br>
+
+      Untuk LaTeX, tuliskan perintah seperti biasa:
+      <code>\leq</code>, <code>\dfrac</code>, <code>\lim</code>,
+      <code>\sqrt</code>, dan sebagainya.
+    </div>
+
+    <div id="questionList"></div>
+
+    <div class="actions">
+      <button onclick="addQuestion()">+ Tambah Soal</button>
+    </div>
+
+  </section>
+
+  <!-- HASIL -->
+  <section class="panel tab-content" id="hasil" hidden>
+
+    <h2>Hasil R Markdown</h2>
+
+    <div class="help">
+      Klik tombol Buat R Markdown untuk menghasilkan dokumen.
+      Unduh berkas .Rmd, buka menggunakan RStudio, kemudian pilih
+      Knit to PDF.
+
+      <br><br>
+
+      Pastikan distribusi LaTeX seperti TinyTeX telah terpasang.
+    </div>
+
+    <div class="actions">
+      <button onclick="generate()">Buat R Markdown</button>
+      <button class="secondary" onclick="downloadRmd()">Unduh .Rmd</button>
+      <button class="secondary" onclick="copyCode()">Salin Kode</button>
+    </div>
+
+    <p class="status" id="status">
+      Belum ada dokumen yang dibuat.
+    </p>
+
+    <h3>Pratinjau R Markdown</h3>
+
+    <pre class="preview" id="preview">Hasil R Markdown akan tampil di sini.</pre>
+
+  </section>
+
+</div>
+
+<footer>
+  Generator Soal R Markdown — HTML Standalone
+</footer>
+
+<script>
+
+/* =====================================================
+   DATA BANK SOAL
+===================================================== */
+
+let questions = [
+
+  {
+    name: "Persamaan Garis",
+
+    vars: `a1 ~ 5:9
+b1 ~ 11:18
+c1 ~ 2:8
+d1 ~ 3:8`,
+
+    text: `Tentukan persamaan garis yang melalui titik
+$A({a1},{b1})$ dan sejajar garis $y={c1}x+{d1}$.`,
+
+    solution: `Gradien garis adalah $m={c1}$.
+Dengan menggunakan rumus persamaan garis melalui titik
+$A({a1},{b1})$, diperoleh
+$y-{b1}={c1}(x-{a1})$.`,
+
+    points: 10
+  },
+
+  {
+    name: "Pertidaksamaan Kuadrat",
+
+    vars: `a2 ~ 4:9
+b2 ~ 2:8
+c2 = a2+b2
+d2 = a2*b2`,
+
+    text: `Tentukan himpunan penyelesaian dari
+pertidaksamaan $x^2-{c2}x+{d2}\\leq 0$.`,
+
+    solution: `Perhatikan bahwa ${"{"}c2}={"{a2}"}+{"{b2}"}$
+dan ${"{"}d2}={"{a2}"}{"{b2}"}$.
+Dengan demikian, bentuk kuadrat dapat difaktorkan menjadi
+$(x-{a2})(x-{b2})\\leq 0$.`,
+
+    points: 10
+  },
+
+  {
+    name: "Limit Fungsi",
+
+    vars: `a3 ~ 4:9
+b3 ~ 3:8
+c3 = a3*a3
+d3 = a3+b3
+e3 = a3*b3`,
+
+    text: `Tentukan nilai limit berikut:
+$\\displaystyle\\lim_{x\\to {a3}}
+\\dfrac{x^2-{d3}x+{e3}}{x^2-{c3}}$.`,
+
+    solution: `Faktorkan pembilang dan penyebut,
+kemudian sederhanakan sebelum melakukan substitusi.`,
+
+    points: 10
+  }
+
+];
+
+
+/* =====================================================
+   FUNGSI TAMPILAN BANK SOAL
+===================================================== */
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+function renderQuestions() {
+
+  const root = document.getElementById("questionList");
+  root.innerHTML = "";
+
+  questions.forEach((q, i) => {
+
+    const div = document.createElement("div");
+    div.className = "question";
+
+    div.innerHTML = `
+
+      <div class="question-head">
+
+        <strong>Soal ${i + 1}: ${escapeHtml(q.name)}</strong>
+
+        <button class="danger small"
+          onclick="removeQuestion(${i})">
+          Hapus
+        </button>
+
+      </div>
+
+      <div class="grid">
+
+        <div class="field full">
+          <label>Nama/Judul Soal</label>
+
+          <input data-i="${i}" data-k="name"
+            value="${escapeHtml(q.name)}">
+        </div>
+
+        <div class="field full">
+          <label>Definisi Parameter</label>
+
+          <textarea class="code"
+            data-i="${i}" data-k="vars">${escapeHtml(q.vars)}</textarea>
+        </div>
+
+        <div class="field full">
+          <label>Pernyataan Soal</label>
+
+          <textarea class="code"
+            data-i="${i}" data-k="text">${escapeHtml(q.text)}</textarea>
+        </div>
+
+        <div class="field full">
+          <label>Pembahasan / Solusi</label>
+
+          <textarea class="code"
+            data-i="${i}" data-k="solution">${escapeHtml(q.solution)}</textarea>
+        </div>
+
+        <div class="field">
+          <label>Bobot Poin</label>
+
+          <input type="number" min="0"
+            data-i="${i}" data-k="points"
+            value="${q.points}">
+        </div>
+
+      </div>
+    `;
+
+    root.appendChild(div);
+
+  });
+
+  root.querySelectorAll("[data-i]").forEach(el => {
+
+    el.addEventListener("input", () => {
+
+      const i = Number(el.dataset.i);
+      const k = el.dataset.k;
+
+      questions[i][k] =
+        k === "points" ? Number(el.value) : el.value;
+
+      if (k === "name") {
+
+        const title = el.closest(".question")
+          .querySelector(".question-head strong");
+
+        title.textContent = "Soal " + (i + 1) + ": " + el.value;
+
+      }
+
+    });
+
+  });
+
+}
+
+
+function addQuestion() {
+
+  questions.push({
+
+    name: "Soal Baru",
+
+    vars: "a ~ 1:10",
+
+    text: "Tuliskan pernyataan soal menggunakan parameter {a}.",
+
+    solution: "Tuliskan pembahasan soal.",
+
+    points: 10
+
+  });
+
+  renderQuestions();
+
+}
+
+
+function removeQuestion(i) {
+
+  if (questions.length <= 1) {
+
+    alert("Minimal harus ada satu soal.");
+
+    return;
+
+  }
+
+  questions.splice(i, 1);
+
+  renderQuestions();
+
+}
+
+
+/* =====================================================
+   TAB NAVIGASI
+===================================================== */
+
+document.querySelectorAll(".tab").forEach(btn => {
+
+  btn.addEventListener("click", () => {
+
+    document.querySelectorAll(".tab")
+      .forEach(x => x.classList.remove("active"));
+
+    document.querySelectorAll(".tab-content")
+      .forEach(x => x.hidden = true);
+
+    btn.classList.add("active");
+
+    document.getElementById(btn.dataset.tab).hidden = false;
+
+  });
+
+});
+
+
+/* =====================================================
+   FUNGSI STRING YAML DAN R
+===================================================== */
+
+// Menghasilkan string YAML dengan tanda kutip tunggal.
+// Backslash LaTeX tetap menjadi satu backslash.
+function yamlQuote(value) {
+
+  return "'" + String(value).replace(/'/g, "''") + "'";
+
+}
+
+
+// Menghasilkan string literal yang aman untuk kode R.
+// JSON.stringify menggandakan backslash pada kode sumber R,
+// sehingga R akan membaca satu backslash saat dijalankan.
+function rQuote(value) {
+
+  return JSON.stringify(String(value));
+
+}
+
+
+// Membentuk perintah cat() R.
+function catLine(value) {
+
+  return "  cat(" + rQuote(value) + ")";
+
+}
+
+
+/* =====================================================
+   PEMBACAAN PARAMETER
+===================================================== */
+
+function parseVars(source) {
+
+  const lines = source
+    .split(/\r?\n/)
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  const result = [];
+
+  for (const line of lines) {
+
+    const match = line.match(
+      /^([A-Za-z][A-Za-z0-9_]*)\s*(~|=)\s*(.+)$/
+    );
+
+    if (!match) {
+
+      throw new Error("Format parameter tidak valid: " + line);
+
+    }
+
+    result.push({
+
+      name: match[1],
+
+      op: match[2],
+
+      expr: match[3]
+
+    });
+
+  }
+
+  return result;
+
+}
+
+
+/* =====================================================
+   PEMBENTUKAN FUNGSI SETIAP SOAL
+===================================================== */
+
+function buildFactory(q, index) {
+
+  const vars = parseVars(q.vars);
+
+  const fn = "make_soal_" + (index + 1);
+
+  const lines = [];
+
+  lines.push(fn + " <- function() {");
+
+  vars.forEach(v => {
+
+    if (v.op === "~") {
+
+      lines.push(
+        "  " + v.name + " <- sample(" + v.expr + ", 1)"
+      );
+
+    } else {
+
+      lines.push(
+        "  " + v.name + " <- " + v.expr
+      );
+
+    }
+
+  });
+
+  lines.push("  values <- as.list(environment())");
+
+  lines.push("  list(");
+
+  lines.push(
+    "    text = render_template(" + rQuote(q.text) + ", values),"
+  );
+
+  lines.push(
+    "    solution = render_template(" + rQuote(q.solution) + ", values),"
+  );
+
+  lines.push(
+    "    points = " + Math.max(0, Number(q.points) || 0)
+  );
+
+  lines.push("  )");
+
+  lines.push("}");
+
+  return lines.join("\n");
+
+}
+
+
+/* =====================================================
+   PEMBENTUKAN R MARKDOWN
+===================================================== */
+
+function makeRmd() {
+
+  const n = Math.max(
+    1,
+    Math.min(500, Math.floor(
+      Number(document.getElementById("nPackages").value) || 1
+    ))
+  );
+
+  const seedInput = Number(document.getElementById("seed").value);
+
+  const seed = Number.isFinite(seedInput)
+    ? Math.trunc(seedInput)
+    : 123;
+
+  const shuffle = document.getElementById("shuffle").checked;
+
+  const solutions = document.getElementById("solutions").checked;
+
+  const faculty = document.getElementById("faculty").value;
+  const program = document.getElementById("program").value;
+  const exam = document.getElementById("exam").value;
+  const course = document.getElementById("course").value;
+  const date = document.getElementById("examDate").value;
+  const time = document.getElementById("examTime").value;
+
+  const instructions = document.getElementById("instructions")
+    .value
+    .split(/\r?\n/)
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  if (!questions.length) {
+
+    throw new Error("Bank soal masih kosong.");
+
+  }
+
+  // Validasi parameter setiap soal.
+  questions.forEach(q => parseVars(q.vars));
+
+  const lines = [];
+
+
+  /* -----------------------------------------------
+     YAML HEADER
+  ----------------------------------------------- */
+
+  lines.push("---");
+
+  lines.push(
+    "title: " + yamlQuote(exam + " - " + course)
+  );
+
+  lines.push("output:");
+
+  lines.push("  pdf_document:");
+
+  lines.push("    latex_engine: xelatex");
+
+  lines.push("    keep_tex: true");
+
+  lines.push(
+    '    pandoc_args: ["-V", "classoption=onecolumn"]'
+  );
+
+  lines.push("params:");
+
+  lines.push(
+    "  with_solution: " + (solutions ? "true" : "false")
+  );
+
+  lines.push("  n_packages: " + n);
+
+  lines.push("  seed: " + seed);
+
+  lines.push("header-includes:");
+
+  [
+
+    "\\usepackage{tikz}",
+    "\\usepackage{pgfplots}",
+    "\\pgfplotsset{compat=1.18}",
+    "\\usetikzlibrary{arrows,calc,positioning}",
+    "\\usepackage{multicol}",
+    "\\usepackage{multirow}",
+    "\\usepackage{array}",
+    "\\usepackage{booktabs}",
+    "\\usepackage{siunitx}",
+    "\\usepackage{collcell}",
+    "\\usepackage{colortbl}",
+    "\\usepackage{xcolor}",
+    "\\usepackage{amsmath,amssymb}"
+
+  ].forEach(x => {
+
+    lines.push("  - " + yamlQuote(x));
+
+  });
+
+  lines.push("---");
+
+  lines.push("");
+
+
+  /* -----------------------------------------------
+     SETUP R
+  ----------------------------------------------- */
+
+  lines.push("```{r setup, include=FALSE}");
+
+  lines.push(
+    "knitr::opts_chunk$set(echo=FALSE, results='asis', warning=FALSE, message=FALSE)"
+  );
+
+  lines.push(
+    "if (!exists('params')) params <- list(with_solution=" +
+    (solutions ? "TRUE" : "FALSE") +
+    ", n_packages=" + n +
+    ", seed=" + seed + ")"
+  );
+
+  lines.push(
+    "with_solution <- isTRUE(params$with_solution)"
+  );
+
+  lines.push("");
+
+  lines.push("render_template <- function(template, values) {");
+
+  lines.push("  for (nm in names(values)) {");
+
+  lines.push(
+    "    template <- gsub(paste0('{', nm, '}'), as.character(values[[nm]]), template, fixed=TRUE)"
+  );
+
+  lines.push("  }");
+
+  lines.push("  template");
+
+  lines.push("}");
+
+  lines.push("");
+
+
+  /* -----------------------------------------------
+     DEFINISI FUNGSI SOAL
+  ----------------------------------------------- */
+
+  questions.forEach((q, i) => {
+
+    lines.push(buildFactory(q, i));
+
+    lines.push("");
+
+  });
+
+  lines.push("```");
+
+  lines.push("");
+
+
+  /* -----------------------------------------------
+     PEMBUATAN PAKET SOAL
+  ----------------------------------------------- */
+
+  lines.push("```{r generate-soal, results='asis'}");
+
+  lines.push("set.seed(params$seed)");
+
+  lines.push(
+    "factories <- list(" +
+    questions.map((q, i) => "make_soal_" + (i + 1)).join(", ") +
+    ")"
+  );
+
+  lines.push("");
+
+  lines.push("for (i in seq_len(params$n_packages)) {");
+
+  lines.push("");
+
+  // Mengambil parameter baru untuk setiap paket.
+  lines.push(
+    "  soal <- lapply(factories, function(f) f())"
+  );
+
+  lines.push("");
+
+  // Pengacakan urutan soal.
+  if (shuffle) {
+
+    lines.push(
+      "  idx <- sample(seq_along(soal))"
+    );
+
+  } else {
+
+    lines.push(
+      "  idx <- seq_along(soal)"
+    );
+
+  }
+
+  lines.push("");
+
+  // Halaman baru untuk setiap paket.
+  lines.push(
+    catLine("\\newpage\n")
+  );
+
+  // Identitas ujian.
+  lines.push(
+    catLine("\\begin{center}\n")
+  );
+
+  lines.push(
+    catLine("\\textbf{" + faculty + "}\\par\n")
+  );
+
+  lines.push(
+    catLine("\\textbf{" + program + "}\\par\n")
+  );
+
+  lines.push(
+    catLine("\\vspace{0.4cm}\n")
+  );
+
+  lines.push(
+    catLine("\\textbf{" + exam + "}\\par\n")
+  );
+
+  lines.push(
+    catLine("\\textbf{" + course + "}\\par\n")
+  );
+
+  lines.push(
+    catLine(date + "; " + time + "\n")
+  );
+
+  lines.push(
+    catLine("\\end{center}\n")
+  );
+
+  lines.push("");
+
+  // Petunjuk.
+  lines.push(
+    catLine("\\textbf{Petunjuk:}\n")
+  );
+
+  if (instructions.length > 0) {
+
+    lines.push(
+      catLine("\\begin{enumerate}\n")
+    );
+
+    instructions.forEach(x => {
+
+      lines.push(
+        catLine("\\item " + x + "\n")
+      );
+
+    });
+
+    lines.push(
+      catLine("\\end{enumerate}\n")
+    );
+
+  }
+
+  lines.push("");
+
+  // Nomor paket.
+  lines.push(
+    "  cat('\\\\begin{center}\\\\textbf{Paket Soal ', i, '}\\\\end{center}\\n', sep='')"
+  );
+
+  lines.push("");
+
+  // Daftar soal.
+  lines.push(
+    catLine("\\begin{enumerate}\n")
+  );
+
+  lines.push("  for (j in idx) {");
+
+  lines.push(
+    "    cat('\\\\item \\\\textbf{(', soal[[j]]$points, ' Poin)} ', soal[[j]]$text, '\\n', sep='')"
+  );
+
+  lines.push("  }");
+
+  lines.push(
+    catLine("\\end{enumerate}\n")
+  );
+
+  lines.push("");
+
+
+  /* -----------------------------------------------
+     SOLUSI
+  ----------------------------------------------- */
+
+  if (solutions) {
+
+    lines.push(
+      "  cat('\\\\newpage\\\\section*{Solusi Paket ', i, '}\\n', sep='')"
+    );
+
+    lines.push(
+      catLine("\\begin{enumerate}\n")
+    );
+
+    lines.push("  for (j in idx) {");
+
+    lines.push(
+      "    cat('\\\\item ', soal[[j]]$solution, '\\n', sep='')"
+    );
+
+    lines.push("  }");
+
+    lines.push(
+      catLine("\\end{enumerate}\n")
+    );
+
+    lines.push("");
+
+  }
+
+  // Akhir perulangan paket.
+  lines.push("}");
+
+  lines.push("```");
+
+  lines.push("");
+
+  return lines.join("\n");
+
+}
+
+
+/* =====================================================
+   GENERATE DAN DOWNLOAD
+===================================================== */
+
+let generatedRmd = "";
+
+
+function generate() {
+
+  try {
+
+    generatedRmd = makeRmd();
+
+    document.getElementById("preview").textContent =
+      generatedRmd;
+
+    document.getElementById("status").textContent =
+      "Dokumen berhasil dibuat. " +
+      questions.length + " soal, " +
+      document.getElementById("nPackages").value +
+      " paket.";
+
+    document.querySelector('[data-tab="hasil"]').click();
+
+  } catch (err) {
+
+    alert("Gagal membuat R Markdown:\n" + err.message);
+
+  }
+
+}
+
+
+function downloadRmd() {
+
+  try {
+
+    if (!generatedRmd) {
+
+      generatedRmd = makeRmd();
+
+    }
+
+    const blob = new Blob(
+      [generatedRmd],
+      { type: "text/plain;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = "generator-soal.Rmd";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    URL.revokeObjectURL(url);
+
+    document.getElementById("status").textContent =
+      "Berkas generator-soal.Rmd berhasil diunduh.";
+
+  } catch (err) {
+
+    alert("Gagal mengunduh:\n" + err.message);
+
+  }
+
+}
+
+
+async function copyCode() {
+
+  try {
+
+    if (!generatedRmd) {
+
+      generatedRmd = makeRmd();
+
+    }
+
+    await navigator.clipboard.writeText(generatedRmd);
+
+    document.getElementById("status").textContent =
+      "Kode R Markdown berhasil disalin.";
+
+  } catch (err) {
+
+    alert(
+      "Tidak dapat menyalin otomatis. Silakan salin dari pratinjau."
+    );
+
+  }
+
+}
+
+
+/* =====================================================
+   INISIALISASI
+===================================================== */
+
+renderQuestions();
+
+</script>
+
+</body>
+</html>
